@@ -1,0 +1,30 @@
+# Lưới hình cầu thủy tinh trước tháp Sierpinski. Mỗi lần tia chạm kính lại tách thành hai
+# tia (phản xạ và khúc xạ), nên các pixel qua kính tốn hơn pixel nền rất nhiều.
+camera  0 2.6 8   0 1.3 0   0 1 0   40
+sky     0.8 0.88 0.95   0.15 0.3 0.6
+ambient 0.12 0.12 0.12
+light   6 9 6    0.8 0.78 0.7    0.5
+light  -5 6 7    0.25 0.25 0.3   0.5
+
+material floor color 0.8 0.78 0.7   checker 0.35 0.2 0.18 1   reflect 0.08
+material stone color 0.85 0.6 0.3   specular 0.2 20
+material glass color 0.95 0.99 1.0  specular 0.7 200  transparent 0.96 1.5
+
+plane      floor  0 0 0   0 1 0
+sierpinski stone  1.9 0 -2.5   4  6
+sphere glass  -2.55 0.36 2.00  0.34
+sphere glass  -1.85 0.36 2.00  0.34
+sphere glass  -1.15 0.36 2.00  0.34
+sphere glass  -0.45 0.36 2.00  0.34
+sphere glass  -2.55 1.06 1.75  0.34
+sphere glass  -1.85 1.06 1.75  0.34
+sphere glass  -1.15 1.06 1.75  0.34
+sphere glass  -0.45 1.06 1.75  0.34
+sphere glass  -2.55 1.76 1.50  0.34
+sphere glass  -1.85 1.76 1.50  0.34
+sphere glass  -1.15 1.76 1.50  0.34
+sphere glass  -0.45 1.76 1.50  0.34
+sphere glass  -2.55 2.46 1.25  0.34
+sphere glass  -1.85 2.46 1.25  0.34
+sphere glass  -1.15 2.46 1.25  0.34
+sphere glass  -0.45 2.46 1.25  0.34
