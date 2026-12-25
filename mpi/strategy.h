@@ -37,9 +37,7 @@ const Strategy& findStrategy(const std::string& name);
 
 void renderStaticBlock(const Renderer&, MPI_Comm, int chunk, Image&, RankReport&);
 void renderStaticCyclic(const Renderer&, MPI_Comm, int chunk, Image&, RankReport&);
-void renderMasterFixed(const Renderer&, MPI_Comm, int chunk, Image&, RankReport&);
-void renderMasterGuided(const Renderer&, MPI_Comm, int chunk, Image&, RankReport&);
-void renderWorkStealing(const Renderer&, MPI_Comm, int chunk, Image&, RankReport&);
+void renderMasterWorker(const Renderer&, MPI_Comm, int chunk, Image&, RankReport&);
 
 // --- Hàm dùng chung cho các chiến lược ---
 

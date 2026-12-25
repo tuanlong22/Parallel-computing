@@ -7,11 +7,7 @@ const std::vector<Strategy>& allStrategies() {
         {"block", "chia tĩnh, mỗi tiến trình một khối hàng liên tiếp", 0, renderStaticBlock},
         {"cyclic", "chia tĩnh, các hàng được phát xen kẽ như chia bài", 0, renderStaticCyclic},
         {"master", "chia động, tiến trình 0 phát từng khối --chunk hàng (mặc định 4)", 4,
-         renderMasterFixed},
-        {"guided", "chia động, khối nhỏ dần đến tối thiểu --chunk hàng (mặc định 1)", 1,
-         renderMasterGuided},
-        {"steal", "chia động phân tán, hết việc thì xin một nửa của tiến trình khác", 0,
-         renderWorkStealing},
+         renderMasterWorker},
     };
     return list;
 }

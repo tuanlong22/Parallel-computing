@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < repeats; ++i) {
         RenderConfig cfg;
         cfg.samples = 1;
-        cfg.width = 1 + i % 70;   // có cả ảnh hẹp hơn và rộng hơn khoảng kiểm tra hộp thư
+        cfg.width = 1 + i % 70;   // nhiều kích thước thông điệp khác nhau
         cfg.height = 1 + i % 23;  // có cả ảnh ít hàng hơn số tiến trình
         Renderer renderer(scene, cfg);
         Image expected(cfg.width, cfg.height);

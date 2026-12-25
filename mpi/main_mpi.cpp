@@ -42,7 +42,7 @@ MpiOptions parseMpiOptions(int argc, char** argv) {
 
 void printHelp(const char* program) {
     std::fputs(usage(program).c_str(), stdout);
-    std::printf("  --chunk <n>       số hàng mỗi khối, chỉ dùng cho các cách chia động\n");
+    std::printf("  --chunk <n>       số hàng mỗi khối, chỉ dùng cho cách chia động master\n");
     std::printf("  --strategy <tên>  cách chia việc (mặc định block):\n");
     for (const Strategy& s : allStrategies()) std::printf("      %-8s %s\n", s.name, s.description);
 }

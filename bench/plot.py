@@ -13,9 +13,9 @@ import matplotlib.pyplot as plt
 
 sys.stdout.reconfigure(encoding="utf-8")
 RESULTS = Path(__file__).resolve().parent.parent / "results"
-STRATEGIES = ["block", "cyclic", "master", "guided", "steal"]
+STRATEGIES = ["block", "cyclic", "master"]
 # Màu gắn cố định với từng chiến lược ở mọi biểu đồ.
-COLORS = dict(zip(STRATEGIES, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]))
+COLORS = dict(zip(STRATEGIES, ["#257de0", "#f47230", "#00b894"]))
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 
 plt.rcParams.update({
@@ -84,7 +84,7 @@ def plot_speedup(b):
 
 
 def plot_imbalance(b):
-    fig, ax = plt.subplots(figsize=(7.2, 3.3))
+    fig, ax = plt.subplots(figsize=(7.2, 2.6))
     height = 0.34
     for i, s in enumerate(STRATEGIES):
         key = ("flake", s, b.top, 0)
@@ -123,7 +123,7 @@ def plot_chunks(b):
 def plot_ranks(b):
     """Một vòng đo tiêu biểu: vòng có thời gian gần trung vị nhất của từng chiến lược."""
     ranks = read("bench_ranks.csv")
-    fig, axes = plt.subplots(1, len(STRATEGIES), figsize=(11, 3.4), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, len(STRATEGIES), figsize=(9, 3.4), sharex=True, sharey=True)
     for ax, s in zip(axes, STRATEGIES):
         key = ("flake", s, b.top, 0)
         times = b.samples[key]
@@ -142,7 +142,7 @@ def plot_ranks(b):
     axes[0].invert_yaxis()
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in ("#257de0", "#d5d5d5", "#f47230")]
     fig.legend(handles, ["tính", "chờ", "truyền"], loc="upper right", ncol=3, bbox_to_anchor=(0.99, 1.08))
-    fig.suptitle(f"Mỗi tiến trình dùng thời gian vào việc gì (flake, {b.top} tiến trình)", x=0.065, y=1.04,
+    fig.suptitle(f"Thời gian của từng tiến trình (flake, P = {b.top})", x=0.065, y=1.04,
                  ha="left", fontsize=12, fontweight="bold")
     fig.savefig(RESULTS / "fig_ranks.png")
 

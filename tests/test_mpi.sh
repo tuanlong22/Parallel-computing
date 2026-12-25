@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-all="block cyclic master guided steal"
+all="block cyclic master"
 failed=0
 
 # check <cảnh> <rộng> <cao> <danh sách số tiến trình> [chiến lược] [tham số thêm]
@@ -33,10 +33,10 @@ check demo 97 61 "1 2 3 7 12"   # chiều cao là số nguyên tố, không chia
 check demo 40 5 "8"             # nhiều tiến trình hơn số hàng: có tiến trình không có việc
 check flake 120 90 "4"
 check glass 120 90 "4"
-check demo 97 61 "6" "master guided" "--chunk 7" # khối cuối bị cắt ngắn
-check demo 97 61 "3" "master guided" "--chunk 1000" # một khối lớn hơn cả ảnh
+check demo 97 61 "6" "master" "--chunk 7"     # khối cuối bị cắt ngắn
+check demo 97 61 "3" "master" "--chunk 1000"  # một khối lớn hơn cả ảnh
 
-# Các cách chia động có thứ tự thông điệp khác nhau ở mỗi lần chạy nên lỗi tranh chấp chỉ lộ ra
+# Cách chia động có thứ tự thông điệp khác nhau ở mỗi lần chạy nên lỗi tranh chấp chỉ lộ ra
 # khi lặp lại rất nhiều lần. Bị treo sẽ thành mã thoát 124 của timeout.
 for np in 2 3 5 12; do
     timeout 60 mpirun --oversubscribe -np "$np" ./bin/stress_strategies 300 > "$tmp/log" 2>&1

@@ -1,8 +1,8 @@
-# Ray tracing song song với MPI: so sánh các chiến lược cân bằng tải
+# Ray tracing song song với MPI: so sánh chia việc tĩnh và động
 
 Chương trình kết xuất ảnh 3D bằng ray tracing, viết bằng C++17, không dùng thư viện đồ họa.
 
-**Trạng thái:** đã xong bản tuần tự và năm chiến lược MPI, script đo và vẽ biểu đồ.
+**Trạng thái:** đã xong bản tuần tự và ba chiến lược MPI (`block`, `cyclic`, `master`), script đo và vẽ biểu đồ.
 
 ## Cài đặt (Ubuntu / WSL)
 
@@ -46,8 +46,7 @@ mpirun -np 12 --use-hwthread-cpus ./bin/render_mpi scenes/flake.scene --strategy
 | `mpi/main_mpi.cpp` | Chương trình MPI: phát file cảnh, chạy chiến lược, đo thời gian |
 | `mpi/strategy.*` | Giao diện chung và danh sách các chiến lược |
 | `mpi/static_strategies.cpp` | Chia tĩnh `block` và `cyclic` |
-| `mpi/master_worker.cpp` | Chia động `master` và `guided` |
-| `mpi/work_stealing.cpp` | Chia động phân tán `steal` |
+| `mpi/master_worker.cpp` | Chia động `master` (mô hình master–worker) |
 | `mpi/report.*` | Gom số liệu đo và in bảng theo từng tiến trình |
 | `tools/compare.cpp` | So sánh hai ảnh |
 | `bench/bench.py`, `bench/plot.py` | Đo hiệu năng và vẽ biểu đồ |
@@ -70,10 +69,8 @@ mpirun -np 12 --use-hwthread-cpus ./bin/render_mpi scenes/flake.scene --strategy
 | `block` | các hàng từ r·H/P đến (r+1)·H/P | `MPI_Gatherv` |
 | `cyclic` | các hàng r, r+P, r+2P, ... | `MPI_Isend`/`MPI_Irecv` với `MPI_Type_vector` |
 | `master` | khối `--chunk` hàng (mặc định 4), tính xong lại xin tiếp | `MPI_Probe`, `MPI_Send`/`MPI_Recv` với tiến trình 0 |
-| `guided` | như `master`, nhưng mỗi khối bằng số hàng còn lại / (2 x số worker), tối thiểu `--chunk` (mặc định 1) | như `master` |
-| `steal` | khối ban đầu như `block`; hết việc thì xin một nửa của tiến trình ngẫu nhiên khác | `MPI_Iprobe`, `MPI_Isend`, kết thúc bằng `MPI_Ibarrier` |
 
-Với `master` và `guided`, tiến trình 0 chỉ điều phối nên chỉ có P - 1 tiến trình tính pixel. Khi P = 1,
+Với `master`, tiến trình 0 chỉ điều phối nên chỉ có P - 1 tiến trình tính pixel. Khi P = 1,
 tiến trình duy nhất tự tính cả ảnh.
 
 Thời gian "Kết xuất" tính từ lúc mọi tiến trình cùng xuất phát đến khi tiến trình 0 có đủ ảnh, không
@@ -82,7 +79,7 @@ gồm phần đọc cảnh và dựng BVH (mỗi tiến trình tự dựng một
 ## Đo hiệu năng
 
 ```bash
-make bench                              # khoảng 10 phút, ghi results/bench.csv và bench_ranks.csv
+make bench                              # khoảng 7 phút, ghi results/bench.csv và bench_ranks.csv
 sudo apt install -y python3-matplotlib  # chỉ cần một lần
 make plots                              # vẽ results/fig_*.png và in bảng tổng hợp
 ```

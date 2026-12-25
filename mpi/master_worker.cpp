@@ -25,20 +25,8 @@ struct Chunk {
     int count = 0;  // số hàng
 };
 
-// Quy tắc chọn kích thước khối tiếp theo; kết quả được cắt lại nếu vượt quá số hàng còn lại.
-using ChunkRule = int (*)(int remaining, int workers, int chunk);
-
-int fixedRule(int, int, int chunk) { return chunk; }
-
-// Khối đầu lớn để ít thông điệp, khối cuối nhỏ để các worker xong gần như cùng lúc.
-// Chia cho 2 * workers thay vì workers: nếu một khối lớn rơi đúng vào vùng nặng của ảnh thì
-// một nửa phần chia đều vẫn còn đủ việc phía sau để các worker khác bù lại.
-int guidedRule(int remaining, int workers, int chunk) {
-    return std::max(chunk, remaining / (2 * workers));
-}
-
-void runMaster(MPI_Comm comm, MPI_Datatype row, int width, int height, int chunk, ChunkRule rule,
-               Image& image, RankReport& report) {
+void runMaster(MPI_Comm comm, MPI_Datatype row, int width, int height, int chunk, Image& image,
+               RankReport& report) {
     int size;
     MPI_Comm_size(comm, &size);
     const std::size_t rowBytes = 3 * static_cast<std::size_t>(width);
@@ -59,8 +47,8 @@ void runMaster(MPI_Comm comm, MPI_Datatype row, int width, int height, int chunk
                  MPI_STATUS_IGNORE);
 
         int remaining = height - nextRow;
-        int count = remaining > 0 ? std::min(remaining, rule(remaining, size - 1, chunk)) : 0;
-        c = {remaining > 0 ? nextRow : 0, count};
+        int count = std::min(remaining, chunk);  // 0 khi đã phát hết ảnh
+        c = {count > 0 ? nextRow : 0, count};
         nextRow += count;
         if (count == 0) --activeWorkers;
         MPI_Send(&c, 2, MPI_INT, worker, kTagWork, comm);
@@ -93,8 +81,10 @@ void runWorker(const Renderer& renderer, MPI_Comm comm, MPI_Datatype row, RankRe
     }
 }
 
-void renderMasterWorker(const Renderer& renderer, MPI_Comm comm, int chunk, ChunkRule rule,
-                        Image& image, RankReport& report) {
+}  // namespace
+
+void renderMasterWorker(const Renderer& renderer, MPI_Comm comm, int chunk, Image& image,
+                        RankReport& report) {
     int rank, size;
     MPI_Comm_rank(comm, &rank);
     MPI_Comm_size(comm, &size);
@@ -106,22 +96,10 @@ void renderMasterWorker(const Renderer& renderer, MPI_Comm comm, int chunk, Chun
     MPI_Datatype row = makeRowType(cfg.width);
     if (rank == kMaster) {
         report.worker = false;
-        runMaster(comm, row, cfg.width, cfg.height, chunk, rule, image, report);
+        runMaster(comm, row, cfg.width, cfg.height, chunk, image, report);
     } else {
         runWorker(renderer, comm, row, report);
     }
     MPI_Type_free(&row);
     waitForOthers(comm, report);
-}
-
-}  // namespace
-
-void renderMasterFixed(const Renderer& renderer, MPI_Comm comm, int chunk, Image& image,
-                       RankReport& report) {
-    renderMasterWorker(renderer, comm, chunk, fixedRule, image, report);
-}
-
-void renderMasterGuided(const Renderer& renderer, MPI_Comm comm, int chunk, Image& image,
-                        RankReport& report) {
-    renderMasterWorker(renderer, comm, chunk, guidedRule, image, report);
 }

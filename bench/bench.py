@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STRATEGIES = ["block", "cyclic", "master", "guided", "steal"]
+STRATEGIES = ["block", "cyclic", "master"]
 RANK_LINE = re.compile(r"^ +(\d+) +(\d+) +(\d+) +([\d.]+) +([\d.]+) +([\d.]+) +([\d.]+)( +\(master\))?$", re.M)
 
 
